@@ -169,8 +169,8 @@ function inferCountry(locationText: string): string {
 
 function normalizeRemotiveJob(item: any): JobListing | null {
   try {
-    const title = String(item.title || '').trim()
-    const company = String(item.company_name || '').trim()
+    const title = htmlToReadableText(item.title)
+    const company = htmlToReadableText(item.company_name)
     if (!title || !company || !item.url) return null
 
     const location = String(item.candidate_required_location || 'Remote (Global)').trim()
@@ -213,8 +213,8 @@ function normalizeRemotiveJob(item: any): JobListing | null {
 
 function normalizeHimalayasJob(item: any): JobListing | null {
   try {
-    const title = String(item.title || '').trim()
-    const company = String(item.companyName || '').trim()
+    const title = htmlToReadableText(item.title)
+    const company = htmlToReadableText(item.companyName)
     const applyUrl = item.applicationLink || item.guid
     if (!title || !company || !applyUrl) return null
     if (!isRelevantTechOrProduct(title, (item.categories || []).join(' '))) return null
