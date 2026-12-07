@@ -79,53 +79,68 @@ function buildSummaryAndFull(rawDescription: string | undefined | null, fallback
 function inferCategory(title: string, extraText: string = ''): JobCategory {
   const t = `${title} ${extraText}`.toLowerCase()
   if (
-    t.includes('product manager') ||
-    t.includes('product owner') ||
-    t.includes('product intern') ||
-    t.includes('product management') ||
+    /\bproduct manager\b/.test(t) ||
+    /\bproduct owner\b/.test(t) ||
+    /\bproduct intern\b/.test(t) ||
+    /\bproduct management\b/.test(t) ||
     /\bapm\b/.test(t) ||
-    t.includes('product ops') ||
-    t.includes('product operations')
+    /\bproduct ops\b/.test(t) ||
+    /\bproduct operations\b/.test(t) ||
+    /\bproduct lead\b/.test(t)
   ) {
     return 'Product'
   }
-  if (t.includes('ai ') || t.includes('artificial intelligence') || t.includes('machine learning') || /\bml\b/.test(t) || t.includes('llm')) {
+  if (/\bai\b/.test(t) || /\bartificial intelligence\b/.test(t) || /\bmachine learning\b/.test(t) || /\bml\b/.test(t) || /\bllm\b/.test(t) || /\bgenai\b/.test(t)) {
     return 'AI & Machine Learning'
   }
-  if (t.includes('data scientist') || t.includes('data analyst') || t.includes('analytics') || t.includes('business analyst')) {
+  if (/\bdata scientist\b/.test(t) || /\bdata analyst\b/.test(t) || /\bdata engineer\b/.test(t) || /\banalytics\b/.test(t) || /\bbusiness analyst\b/.test(t)) {
     return 'Data & Analytics'
   }
-  if (t.includes('design') || t.includes('ui/ux') || t.includes('ux ') || t.includes('ui ')) {
+  if (/\bproduct design\b/.test(t) || /\bui\/ux\b/.test(t) || /\bux\b/.test(t) || /\bui\b/.test(t) || /\bdesigner\b/.test(t)) {
     return 'Design'
   }
-  if (t.includes('devops') || t.includes('cloud') || t.includes('sre') || t.includes('infrastructure') || t.includes('kubernetes')) {
+  if (/\bdevops\b/.test(t) || /\bcloud\b/.test(t) || /\bsre\b/.test(t) || /\binfrastructure\b/.test(t) || /\bkubernetes\b/.test(t) || /\bplatform engineer\b/.test(t)) {
     return 'Cloud & DevOps'
   }
-  if (t.includes('engineer') || t.includes('developer') || t.includes('fullstack') || t.includes('backend') || t.includes('frontend') || t.includes('software')) {
+  if (/\bsoftware\b/.test(t) || /\bdeveloper\b/.test(t) || /\bfullstack\b/.test(t) || /\bfull-stack\b/.test(t) || /\bbackend\b/.test(t) || /\bfrontend\b/.test(t) || /\bengineer\b/.test(t)) {
     return 'Software Engineering'
   }
   return 'Product'
 }
 
 function isRelevantTechOrProduct(title: string, extraText: string = ''): boolean {
-  const t = `${title} ${extraText}`.toLowerCase()
-  const keywords = [
-    'product', 'apm', 'engineer', 'developer', 'software', 'frontend', 'backend',
-    'full stack', 'fullstack', 'ai', 'machine learning', 'data', 'analytics',
-    'design', 'ux', 'ui', 'devops', 'cloud', 'sre', 'qa', 'security', 'intern'
+  const titleLower = title.toLowerCase()
+  const excludedTitlePatterns = [
+    /\bclaims\b/, /\bnurse\b/, /\bmedical\b/, /\bpharmacy\b/, /\bclinical\b/,
+    /\bpower system\b/, /\bmechanical\b/, /\bcivil\b/, /\bhvac\b/, /\baccounting\b/,
+    /\bpayroll\b/, /\btax\b/, /\bcustomer service\b/, /\bcall center\b/, /\bdriver\b/,
   ]
-  return keywords.some((kw) => t.includes(kw))
+  if (excludedTitlePatterns.some((re) => re.test(titleLower))) {
+    return false
+  }
+
+  const patterns = [
+    /\bproduct\b/, /\bapm\b/, /\bsoftware\b/, /\bdeveloper\b/, /\bfrontend\b/, /\bfront-end\b/,
+    /\bbackend\b/, /\bback-end\b/, /\bfull stack\b/, /\bfullstack\b/, /\bfull-stack\b/,
+    /\bweb engineer\b/, /\bmobile engineer\b/, /\bios\b/, /\bandroid\b/, /\breact\b/,
+    /\bai\b/, /\bmachine learning\b/, /\bml\b/, /\bllm\b/, /\bdata scientist\b/,
+    /\bdata analyst\b/, /\bdata engineer\b/, /\banalytics\b/, /\bproduct design\b/,
+    /\bui\/ux\b/, /\bux\b/, /\bdevops\b/, /\bsre\b/, /\bcloud\b/, /\bqa\b/,
+    /\bplatform engineer\b/, /\bsystems engineer\b/, /\bsecurity engineer\b/,
+  ]
+  const combined = `${titleLower} ${extraText.toLowerCase()}`
+  return patterns.some((re) => re.test(titleLower)) || (/\bproduct\b|\bsoftware\b|\bai\b/.test(combined) && /\bintern\b|\bengineer\b|\bmanager\b|\bdesigner\b|\banalyst\b/.test(titleLower))
 }
 
 function inferExperience(title: string, levelHint: string = ''): { exp_min: number; exp_max: number } {
   const t = `${title} ${levelHint}`.toLowerCase()
-  if (t.includes('intern') || t.includes('internship') || t.includes('fellow')) {
+  if (/\bintern\b/.test(t) || /\binternship\b/.test(t) || /\bfellow\b/.test(t)) {
     return { exp_min: 0, exp_max: 1 }
   }
-  if (t.includes('associate') || t.includes('junior') || t.includes('jr.') || /\bapm\b/.test(t) || t.includes('entry') || t.includes('graduate') || t.includes('new grad')) {
+  if (/\bassociate\b/.test(t) || /\bjunior\b/.test(t) || /\bjr\.?\b/.test(t) || /\bapm\b/.test(t) || /\bentry\b/.test(t) || /\bgraduate\b/.test(t) || /\bnew grad\b/.test(t)) {
     return { exp_min: 0, exp_max: 2 }
   }
-  if (t.includes('senior') || t.includes('sr.') || t.includes('lead') || t.includes('principal') || t.includes('staff') || t.includes('director') || /\bvp\b/.test(t) || t.includes('head of')) {
+  if (/\bsenior\b/.test(t) || /\bsr\.?\b/.test(t) || /\blead\b/.test(t) || /\bprincipal\b/.test(t) || /\bstaff\b/.test(t) || /\bdirector\b/.test(t) || /\bvp\b/.test(t) || /\bhead of\b/.test(t)) {
     return { exp_min: 3, exp_max: 7 }
   }
   return { exp_min: 1, exp_max: 3 }
