@@ -1,6 +1,28 @@
 @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
+@theme {
+  --color-background: #FAF9F6;
+  --color-foreground: #0C0D0E;
+  --color-card: #FFFFFF;
+  --color-card-foreground: #0C0D0E;
+  --color-popover: #FFFFFF;
+  --color-popover-foreground: #0C0D0E;
+  --color-primary: #0C0D0E;
+  --color-primary-foreground: #FFFFFF;
+  --color-secondary: #F4F3ED;
+  --color-secondary-foreground: #0C0D0E;
+  --color-muted: #F4F3ED;
+  --color-muted-foreground: #525252;
+  --color-accent: #E6FAF2;
+  --color-accent-foreground: #064E3B;
+  --color-destructive: #C5221F;
+  --color-destructive-foreground: #FFFFFF;
+  --color-border: #E5E3DC;
+  --color-input: #D6D4CA;
+  --color-ring: #0C0D0E;
+}
+
 /* ── PathPilot AI Design Tokens ─────────────────────────────────────────── */
 :root {
   /* Koyeb-Inspired Modern Tech Design Tokens */

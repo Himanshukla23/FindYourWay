@@ -56,6 +56,7 @@ export default function JobBoardPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [lastVerified, setLastVerified] = useState<string>('')
+  const [liveCount, setLiveCount] = useState<number>(0)
   
   // Filters State - Defaults to All jobs so full index is visible
   const [searchQuery, setSearchQuery] = useState('')
@@ -111,17 +112,19 @@ export default function JobBoardPage() {
     loadJobs()
   }, [selectedRegion, selectedCategory, selectedExp])
 
-  async function loadJobs() {
-    setIsLoading(true)
+  async function loadJobs(forceRefresh: boolean = false) {
+    if (!forceRefresh) setIsLoading(true)
     try {
       const res = await fetchJobs({
         country: selectedRegion !== 'All' ? selectedRegion : undefined,
         role_category: selectedCategory !== 'All' ? selectedCategory : undefined,
         exp_range: selectedExp !== 'All' ? selectedExp : undefined,
         user_email: userEmail,
-        limit: 200
+        limit: 400,
+        refresh: forceRefresh
       })
       setJobs(res.jobs || [])
+      setLiveCount(res.live_count || 0)
       setLastVerified(res.last_verified || new Date().toISOString())
     } catch (err) {
       console.error('Failed to load jobs:', err)
@@ -133,9 +136,7 @@ export default function JobBoardPage() {
   async function handleRefresh() {
     setIsRefreshing(true)
     try {
-      // Trigger background sync endpoint
-      await syncJobsEngine().catch(() => {})
-      await loadJobs()
+      await loadJobs(true)
     } finally {
       setIsRefreshing(false)
     }
@@ -252,13 +253,15 @@ export default function JobBoardPage() {
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
             <div>
-              <div className="flex items-center gap-2 mb-2">
+              <div className="flex flex-wrap items-center gap-2 mb-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-[#00F090] px-3 py-1 text-xs font-tech-mono font-bold text-black">
                   <span className="w-1.5 h-1.5 rounded-full bg-black animate-ping" />
-                  🇮🇳 200+ VERIFIED ROLES • LIVE EXACT POSTINGS &amp; INTERNSHIPS
+                  {liveCount > 0
+                    ? `LIVE FEED ACTIVE • ${liveCount} LIVE + ${Math.max(0, jobs.length - liveCount)} VERIFIED ROLES`
+                    : `${jobs.length > 0 ? jobs.length : '180+'} VERIFIED ROLES • LIVE EXACT POSTINGS`}
                 </span>
                 <span className="text-xs font-tech-mono text-neutral-500 hidden sm:inline">
-                  Direct ATS, LinkedIn &amp; Internshala postings • Zero generic career page dead ends
+                  Auto-synced via Remotive, Himalayas, Jobicy, Ashby &amp; Greenhouse APIs
                 </span>
               </div>
 

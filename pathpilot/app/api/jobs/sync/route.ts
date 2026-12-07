@@ -1,14 +1,15 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { getConsolidatedJobs } from '../route'
+import { NextResponse } from 'next/server'
+import { getConsolidatedJobs } from '@/lib/jobs-live'
 
-export async function GET(req: NextRequest) {
+export async function GET() {
   try {
-    const jobs = await getConsolidatedJobs(true)
+    const { jobs, liveCount, lastSyncedAt } = await getConsolidatedJobs(true)
     return NextResponse.json({
       success: true,
       message: 'Jobs catalog synchronized successfully',
       total_active_jobs: jobs.length,
-      synced_at: new Date().toISOString()
+      live_jobs_synced: liveCount,
+      synced_at: lastSyncedAt,
     })
   } catch (error: any) {
     return NextResponse.json(
@@ -18,6 +19,6 @@ export async function GET(req: NextRequest) {
   }
 }
 
-export async function POST(req: NextRequest) {
-  return GET(req)
+export async function POST() {
+  return GET()
 }

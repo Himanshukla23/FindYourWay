@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { useState } from 'react'
 import Image from 'next/image'
 import { 
   Building2, 
@@ -25,31 +25,29 @@ interface JobCardProps {
 }
 
 export function JobCard({ job, onSelect, onToggleSave, onMatchClick }: JobCardProps) {
+  const [logoFailed, setLogoFailed] = useState(false)
   const isIndia = job.country.toLowerCase() === 'india'
   const isRemote = job.work_mode.toLowerCase() === 'remote'
 
   return (
     <div className={cn(
-      "group relative flex flex-col justify-between rounded-xl border border-border/70 bg-card p-5 transition-all duration-200 hover:border-primary/50 hover:shadow-lg hover:shadow-primary/5",
-      job.status === 'new' && "ring-1 ring-primary/30"
+      "group relative flex flex-col justify-between rounded-xl border border-[#E5E3DC] bg-white p-5 transition-all duration-200 hover:border-black/40 hover:shadow-lg",
+      job.status === 'new' && "ring-1 ring-[#00F090]/50"
     )}>
       {/* Top Bar: Company, Logo, Badges */}
       <div>
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted/30 font-semibold text-muted-foreground shadow-xs">
-              {job.company_logo ? (
+            <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#E5E3DC] bg-[#FAF9F6] font-semibold text-[#0C0D0E] shadow-xs">
+              {job.company_logo && !logoFailed ? (
                 <img
                   src={job.company_logo} 
                   alt={job.company}
                   className="h-full w-full object-contain p-1.5"
-                  onError={(e) => {
-                    // Fallback to initial
-                    (e.target as HTMLElement).style.display = 'none'
-                  }}
+                  onError={() => setLogoFailed(true)}
                 />
               ) : (
-                <span className="text-base font-bold text-foreground">{job.company.slice(0, 2).toUpperCase()}</span>
+                <span className="text-base font-bold text-[#0C0D0E]">{job.company.slice(0, 2).toUpperCase()}</span>
               )}
             </div>
 
@@ -160,8 +158,10 @@ export function JobCard({ job, onSelect, onToggleSave, onMatchClick }: JobCardPr
         </div>
 
         {/* Verification Note */}
-        <p className="mt-1.5 text-[11px] text-muted-foreground/80 line-clamp-1">
-          New to board • Link verified live via browser
+        <p className="mt-1.5 text-[11px] text-neutral-500 line-clamp-1">
+          {job.source?.includes('Live') || job.source === 'Greenhouse' || job.source === 'Ashby'
+            ? 'Synced live from official feed • Direct application link'
+            : 'Verified active opening • Direct application link'}
         </p>
       </div>
 

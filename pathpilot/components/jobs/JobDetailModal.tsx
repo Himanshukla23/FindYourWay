@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { 
   X, 
   Building2, 
@@ -51,6 +51,15 @@ export function JobDetailModal({
 
   const [appStatus, setAppStatus] = useState<string>(job?.application_status || '')
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false)
+  const [logoFailed, setLogoFailed] = useState(false)
+
+  useEffect(() => {
+    setActiveTab('overview')
+    setMatchAnalysis(null)
+    setTailorResult(null)
+    setAppStatus(job?.application_status || '')
+    setLogoFailed(false)
+  }, [job?.id, job?.application_status])
 
   if (!isOpen || !job) return null
 
@@ -158,26 +167,27 @@ export function JobDetailModal({
   const googleJobsDirectUrl = `https://www.google.com/search?q=${encodeURIComponent('jobs at ' + job.company + ' ' + cleanTitle + ' apply India')}&ibp=htl;jobs`
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-background/80 backdrop-blur-sm animate-in fade-in duration-200">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-white/95 animate-in fade-in duration-200"
+    >
       <div 
-        className="relative flex flex-col w-full max-w-3xl max-h-[90vh] bg-card border border-border rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200"
+        className="relative flex flex-col w-full max-w-3xl max-h-[90vh] bg-white text-[#0C0D0E] border border-[#E5E3DC] rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-border/60 p-6 bg-muted/20">
+        <div className="flex items-start justify-between gap-4 border-b border-[#E5E3DC] p-6 bg-[#FAF9F6]">
           <div className="flex items-center gap-4">
-            <div className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-card shadow-xs">
-              {job.company_logo ? (
+            <div className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#E5E3DC] bg-white shadow-xs">
+              {job.company_logo && !logoFailed ? (
                 <img
                   src={job.company_logo} 
                   alt={job.company}
                   className="h-full w-full object-contain p-2"
-                  onError={(e) => {
-                    (e.target as HTMLElement).style.display = 'none'
-                  }}
+                  onError={() => setLogoFailed(true)}
                 />
               ) : (
-                <span className="text-xl font-bold text-foreground">{job.company.slice(0, 2).toUpperCase()}</span>
+                <span className="text-xl font-bold text-[#0C0D0E]">{job.company.slice(0, 2).toUpperCase()}</span>
               )}
             </div>
 
@@ -233,7 +243,7 @@ export function JobDetailModal({
         </div>
 
         {/* Tab Switcher */}
-        <div className="flex items-center gap-2 px-6 pt-3 border-b border-border/50 bg-card">
+        <div className="flex items-center gap-2 px-6 pt-3 border-b border-[#E5E3DC] bg-white">
           <button
             type="button"
             onClick={() => setActiveTab('overview')}
@@ -272,18 +282,22 @@ export function JobDetailModal({
         </div>
 
         {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        <div className="flex-1 overflow-y-auto p-6 space-y-6 bg-white">
           {/* Source & Exact Posting Link Badge */}
           <div className="flex flex-wrap items-center gap-2 px-1 text-xs">
-            <span className="rounded-md bg-muted px-2.5 py-1 font-medium text-foreground">
+            <span className="rounded-md bg-[#F4F3ED] px-2.5 py-1 font-medium text-[#0C0D0E]">
               Source: <strong className="font-semibold">{job.source || 'Direct ATS'}</strong>
             </span>
-            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2.5 py-1 font-semibold text-emerald-600 dark:text-emerald-400">
+            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2.5 py-1 font-semibold text-emerald-700">
               <CheckCircle2 className="h-3.5 w-3.5" />
               Exact posting link
             </span>
-            <span className="text-muted-foreground">•</span>
-            <span className="text-muted-foreground">New to board • Verified live on official portal</span>
+            <span className="text-neutral-400">•</span>
+            <span className="text-neutral-600">
+              {job.source?.includes('Live') || job.source === 'Greenhouse' || job.source === 'Ashby'
+                ? 'Synced live from official feed'
+                : 'Verified active on official portal'}
+            </span>
           </div>
 
           {/* Action Row: Apply, Save, Track Application */}

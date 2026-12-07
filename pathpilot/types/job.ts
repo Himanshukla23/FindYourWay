@@ -94,6 +94,7 @@ export interface UserAppliedJob {
 
 export interface JobListResponse {
   total: number;
+  live_count?: number;
   limit: number;
   offset: number;
   has_more: boolean;

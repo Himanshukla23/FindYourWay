@@ -932,6 +932,7 @@ export interface JobQueryParams {
   limit?: number
   offset?: number
   user_email?: string
+  refresh?: boolean
 }
 
 export async function fetchJobs(params: JobQueryParams = {}): Promise<JobListResponse> {
@@ -945,13 +946,15 @@ export async function fetchJobs(params: JobQueryParams = {}): Promise<JobListRes
   if (params.limit) query.set('limit', String(params.limit))
   if (params.offset) query.set('offset', String(params.offset))
   if (params.user_email) query.set('user_email', params.user_email)
+  if (params.refresh) query.set('refresh', 'true')
 
-  // 1. Try Next.js direct internal API route (Fast, live feeds from Remotive/ATS + seed catalog)
+  // 1. Try Next.js direct internal API route (Fast, live feeds from Remotive/Himalayas/Jobicy/ATS + seed catalog)
   try {
     const res = await fetch(`/api/jobs?${query.toString()}`, {
       method: 'GET',
       headers: { 'Content-Type': 'application/json' },
-      signal: AbortSignal.timeout(4500)
+      cache: 'no-store',
+      signal: AbortSignal.timeout(9000)
     })
     if (res.ok) {
       const data = await res.json()
@@ -1047,7 +1050,7 @@ export async function fetchJobById(jobId: string, userEmail?: string): Promise<J
 export async function syncJobsEngine(): Promise<boolean> {
   // 1. Try Next.js direct internal sync API route first
   try {
-    const res = await fetch('/api/jobs/sync', { method: 'POST', signal: AbortSignal.timeout(5000) })
+    const res = await fetch('/api/jobs/sync', { method: 'POST', cache: 'no-store', signal: AbortSignal.timeout(9000) })
     if (res.ok) return true
   } catch {
     // Fall through to backend if available
